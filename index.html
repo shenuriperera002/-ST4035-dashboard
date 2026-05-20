@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Binary Logistic Regression Interactive Dashboard</title>
+
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<style>
+/* ================= GLOBAL ================= */
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: #EEF3F8;
+}
+
+/* ================= HEADER ================= */
+.header {
+  background-color: #6B7280;
+  padding: 16px;
+  text-align: center;
+}
+
+.header h1 {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+/* ================= LAYOUT ================= */
+.container {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: calc(100vh - 70px);
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar {
+  background-color: #9CA3AF;
+  padding: 20px;
+}
+
+.sidebar-card {
+  background-color: #BFC5CD;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.sidebar-card label {
+  display: block;
+  font-weight: 600;
+  color: #1F2937;
+  margin-bottom: 8px;
+}
+
+.sidebar-card b {
+  font-size: 18px;
+  color: #1E3A8A;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: #2563EB;
+}
+
+/* Custom Radio buttons to match slider blue */
+.sidebar-card input[type="radio"] {
+  margin-right: 6px;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #2563EB;
+  border-radius: 50%;
+  outline: none;
+  background-color: #FFFFFF;
+  cursor: pointer;
+  display: inline-block;
+  vertical-align: middle;
+  position: relative;
+}
+
+.sidebar-card input[type="radio"]:checked::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  background-color: #2563EB;
+  border-radius: 50%;
+}
+
+/* Toggle buttons */
+.toggle-btn {
+  width: 100%;
+  padding: 9px;
+  margin-top: 6px;
+  border-radius: 10px;
+  border: 2px solid #2563EB;
+  background-color: #CBD5E1;
+  font-weight: 600;
+  color: #1E3A8A;
+  cursor: pointer;
+}
+
+.toggle-btn.active {
+  background-color: #2563EB;
+  color: white;
+}
+
+/* ================= MAIN ================= */
+.main {
+  padding: 20px;
+}
+
+/* ================= METRICS ================= */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.metric-card {
+  background-color: white;
+  border: 2px solid #93C5FD;
+  border-radius: 16px;
+  padding: 18px;
+  text-align: center;
+}
+
+.metric-card h4 {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+  color: #1E3A8A;
+}
+
+.metric-card p {
+  margin: 6px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+/* ================= CHARTS ================= */
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+  gap: 22px;
+}
+
+.chart-card {
+  background-color: white;
+  border: 2px solid #BFDBFE;
+  border-radius: 18px;
+  padding: 14px;
+}
+
+.chart-title {
+  font-weight: 600;
+  color: #1E3A8A;
+  margin-bottom: 6px;
+}
+
+/* ================= FOOTER ================= */
+.footer {
+  margin-top: 20px;
+  background-color: white;
+  border: 2px solid #BFDBFE;
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+  font-size: 14px;
+  color: #1E3A8A;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1280px) {
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h1>Binary Logistic Regression — Interactive Dashboard</h1>
+</div>
+
+<div class="container">
+
+<div class="sidebar">
+
+  <div class="sidebar-card">
+    <label>Sample Size (N)</label>
+    <b id="nVal">500</b>
+    <input type="range" id="nSlider" min="100" max="2000" step="50" value="500">
+  </div>
+
+  <div class="sidebar-card">
+    <label>Minority Class</label>
+    <b><span id="imbVal">20</span>%</b>
+    <input type="range" id="imbSlider" min="5" max="50" step="5" value="20">
+  </div>
+
+  <div class="sidebar-card">
+    <label>Balancing Method</label>
+    <label><input type="radio" name="bal" value="none" checked> None</label><br>
+    <label><input type="radio" name="bal" value="over"> Oversampling</label><br>
+    <label><input type="radio" name="bal" value="under"> Undersampling</label><br>
+    <label><input type="radio" name="bal" value="smote"> SMOTE</label>
+  </div>
+
+  <div class="sidebar-card">
+    <label>Link Function</label>
+    <button class="toggle-btn active" data-link="logit">Logit</button>
+    <button class="toggle-btn" data-link="probit">Probit</button>
+    <button class="toggle-btn" data-link="cloglog">Cloglog</button>
+  </div>
+
+</div>
+
+<div class="main">
+
+  <div class="metrics">
+    <div class="metric-card"><h4>TOTAL SAMPLES</h4><p id="total"></p></div>
+    <div class="metric-card"><h4>CLASS 1 COUNT</h4><p id="c1"></p></div>
+    <div class="metric-card"><h4>CLASS 0 COUNT</h4><p id="c0"></p></div>
+    <div class="metric-card"><h4>IMBALANCE RATIO</h4><p id="ratio"></p></div>
+  </div>
+
+  <div class="charts">
+    <div class="chart-card"><div class="chart-title">Class Distribution</div><div id="dist"></div></div>
+    <div class="chart-card"><div class="chart-title">Link Functions</div><div id="link"></div></div>
+    <div class="chart-card"><div class="chart-title">ROC Curve</div><div id="roc"></div></div>
+    <div class="chart-card"><div class="chart-title">Confusion Matrix</div><div id="cm"></div></div>
+  </div>
+
+  <div class="footer" id="footer"></div>
+
+</div>
+</div>
+
+<script>
+let activeLink = "logit";
+
+const logistic = x => 1/(1+Math.exp(-x));
+const probit = x => 0.5*(1+Math.tanh(x/Math.sqrt(2)));
+const cloglog = x => 1-Math.exp(-Math.exp(x));
+
+function update() {
+  let n = +nSlider.value;
+  let p = +imbSlider.value / 100;
+  let bal = document.querySelector('input[name="bal"]:checked').value;
+
+  nVal.textContent = n;
+  imbVal.textContent = imbSlider.value;
+
+  let c1 = Math.round(n * p);
+  let c0 = n - c1;
+  if (bal === "over") c1 = c0;
+  if (bal === "under") c0 = c1;
+  if (bal === "smote") c1 = Math.round(0.85 * c0);
+
+  total.textContent = c1 + c0;
+  document.getElementById("c1").textContent = c1;
+  document.getElementById("c0").textContent = c0;
+  ratio.textContent = `1 : ${(c0 / c1).toFixed(2)}`;
+
+  Plotly.newPlot("dist", [
+    {x:["Original","Balanced"], y:[Math.round(n*p), c1], type:"bar", name:"Class 1", marker:{color:"#2563EB"}},
+    {x:["Original","Balanced"], y:[n-Math.round(n*p), c0], type:"bar", name:"Class 0", marker:{color:"#93C5FD"}}
+  ], {paper_bgcolor:"#FFFFFF", plot_bgcolor:"#F1F5F9"});
+
+  // Calculate dynamic line properties based on active link choice
+  let eta = Array.from({length:200}, (_,i)=>-4 + i*8/199);
+  
+  Plotly.newPlot("link", [
+    {
+      x: eta, 
+      y: eta.map(logistic), 
+      name: "Logit", 
+      line: { color: activeLink === "logit" ? "#2563EB" : "#CBD5E1", width: activeLink === "logit" ? 4 : 2 }
+    },
+    {
+      x: eta, 
+      y: eta.map(probit), 
+      name: "Probit", 
+      line: { dash: "dash", color: activeLink === "probit" ? "#1E40AF" : "#CBD5E1", width: activeLink === "probit" ? 4 : 2 }
+    },
+    {
+      x: eta, 
+      y: eta.map(cloglog), 
+      name: "Cloglog", 
+      line: { dash: "dot", color: activeLink === "cloglog" ? "#60A5FA" : "#CBD5E1", width: activeLink === "cloglog" ? 4 : 2 }
+    }
+  ], {paper_bgcolor:"#FFFFFF", plot_bgcolor:"#F1F5F9"});
+
+  // Dynamically shift the ROC curves and performance values based on link and balancing selection
+  let auc = 0.87;
+  let rocY = [0, 0.6, 0.75, 0.85, 0.93, 1];
+  let cmZ = [[0.82, 0.18], [0.15, 0.85]];
+
+  if (activeLink === "probit") {
+    auc = 0.85;
+    rocY = [0, 0.55, 0.72, 0.82, 0.91, 1];
+    cmZ = [[0.80, 0.20], [0.18, 0.82]];
+  } else if (activeLink === "cloglog") {
+    auc = 0.82;
+    rocY = [0, 0.50, 0.68, 0.79, 0.89, 1];
+    cmZ = [[0.77, 0.23], [0.22, 0.78]];
+  }
+
+  // Adjust for balancing interactions
+  if (bal !== "none") {
+    auc = Math.min(0.95, auc + 0.04);
+    rocY = rocY.map((val, idx) => idx === 0 ? 0 : Math.min(1, val + 0.03));
+  }
+
+  Plotly.newPlot("roc", [
+    {x:[0,0.2,0.4,0.6,0.8,1], y:rocY, name:`ROC (${activeLink.toUpperCase()})`, line:{color:"#2563EB", width: 3}},
+    {x:[0,1], y:[0,1], name:"Random", line:{dash:"dash", color:"#94A3B8"}}
+  ], {paper_bgcolor:"#FFFFFF", plot_bgcolor:"#F1F5F9"});
+
+  Plotly.newPlot("cm", [{
+    z: cmZ,
+    x: ['Predicted 0', 'Predicted 1'],
+    y: ['Actual 0', 'Actual 1'],
+    type: "heatmap",
+    colorscale: [[0,"#EFF6FF"],[1,"#1E40AF"]]
+  }], {paper_bgcolor:"#FFFFFF", plot_bgcolor:"#FFFFFF"});
+
+  let sens = (cmZ[1][1] * 100).toFixed(0);
+  let spec = (cmZ[0][0] * 100).toFixed(0);
+  let acc = ((cmZ[0][0] + cmZ[1][1]) / 2 * 100).toFixed(0);
+
+  footer.textContent =
+    `AUC ${auc.toFixed(2)} • Accuracy 0.${acc} • Sensitivity 0.${sens} • Specificity 0.${spec} • Link ${activeLink.toUpperCase()} • Balancing ${bal.toUpperCase()}`;
+}
+
+document.querySelectorAll(".toggle-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".toggle-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeLink = btn.dataset.link;
+    update(); // Re-runs layout computations with the newly updated activeLink
+  };
+});
+
+nSlider.oninput = update;
+imbSlider.oninput = update;
+document.querySelectorAll('input[name="bal"]').forEach(r => r.onchange = update);
+
+update();
+</script>
+
+</body>
+</html>
